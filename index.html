@@ -59,7 +59,7 @@ nav button{flex:1;background:none;border:0;color:var(--mu);font-size:11px;paddin
     <div class="t"><span>Lucro médio estimado</span><b id="t3">–</b></div>
     <div class="t"><span>Skins vigiadas</span><b id="t4">–</b></div>
   </div>
-  <div class="sel" id="ord"><button data-o="visto_em" class="on">Mais novas</button><button data-o="desc_pct">Maior desconto</button><button data-o="lucro_pct">Maior lucro</button><button data-o="giro">Gira mais</button></div>
+  <div class="sel" id="ord"><button data-o="visto_em">Mais novas</button><button data-o="desc_pct">Maior desconto</button><button data-o="lucro_pct" class="on">Maior lucro</button><button data-o="giro">Gira mais</button></div>
   <div id="lista"></div>
 </section>
 
@@ -86,7 +86,7 @@ const API="https://hixgeulpxlmlnxcecthx.supabase.co/functions/v1/skins-api";
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cod=()=>{try{return localStorage.getItem("cod")||""}catch(e){return ""}};
 const guardar=v=>{try{v?localStorage.setItem("cod",v):localStorage.removeItem("cod")}catch(e){}};
-let D={oport:[],lista:[]},ord="visto_em";
+let D={oport:[],lista:[]},ord="lucro_pct";
 async function chamar(c){try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});return await r.json()}catch(e){return{ok:false,erro:"sem internet"}}}
 const f=(n,d=0)=>Number(n).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
 const ha=t=>{const m=(Date.now()-new Date(t))/6e4;return m<1?"agora":m<60?`há ${Math.round(m)} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`};
