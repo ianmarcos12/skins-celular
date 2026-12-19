@@ -1,0 +1,10 @@
+{
+  "name": "Caçador de Skins",
+  "short_name": "Skins",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101418",
+  "theme_color": "#101418",
+  "lang": "pt-BR",
+  "icons": [{ "src": "icon-128.png", "sizes": "128x128", "type": "image/png" }]
+}
