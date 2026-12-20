@@ -45,6 +45,8 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(22,27,34
 nav button{flex:1;background:none;border:0;color:var(--mu);font-size:11px;padding:6px 0}nav button b{display:block;font-size:20px;font-weight:400}nav button.on{color:var(--az)}
 .vazio{text-align:center;color:var(--mu);padding:30px 10px}.log{font:12px ui-monospace,monospace;color:var(--mu);margin:4px 0}
 [hidden]{display:none!important}
+.ganho{margin-top:10px;font-size:17px;font-weight:800;color:var(--ok)}.ganho small{color:var(--mu);font-weight:600;font-size:12px}
+.sel{scrollbar-width:none}.sel::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
@@ -88,6 +90,8 @@ const cod=()=>{try{return localStorage.getItem("cod")||""}catch(e){return ""}};
 const guardar=v=>{try{v?localStorage.setItem("cod",v):localStorage.removeItem("cod")}catch(e){}};
 let D={oport:[],lista:[]},ord="lucro_pct";
 async function chamar(c){try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});return await r.json()}catch(e){return{ok:false,erro:"sem internet"}}}
+let USD=5.5;try{const c=JSON.parse(localStorage.getItem("usd")||"null");if(c&&c.v)USD=c.v;if(!c||Date.now()-c.t>3*36e5)fetch("https://open.er-api.com/v6/latest/USD").then(r=>r.json()).then(j=>{if(j&&j.rates&&j.rates.BRL){USD=j.rates.BRL;localStorage.setItem("usd",JSON.stringify({t:Date.now(),v:USD}));if(typeof desenhar==="function"&&D.oport.length)desenhar()}}).catch(()=>{})}catch(e){}
+const dias=g=>Math.round(7+(g>0?Math.min(30,1/g):0));
 const f=(n,d=0)=>Number(n).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
 const ha=t=>{const m=(Date.now()-new Date(t))/6e4;return m<1?"agora":m<60?`há ${Math.round(m)} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`};
 function ir(s){document.querySelectorAll("main>section").forEach(x=>x.classList.toggle("on",x.id==="s-"+s));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));if(s==="aj")ajustes()}
@@ -109,8 +113,9 @@ function desenhar(){
   $("lista").innerHTML=L.map(x=>`<div class="card"><div class="top"><div><div class="nome">${esc(x.nome)}</div><div class="mu">${ha(x.visto_em)} · float ${f(x.float,4)}</div></div><div class="pct">${f(x.desc_pct)}%</div></div>
   <div class="bar"><i style="width:${Math.min(100,x.desc_pct*2.5)}%"></i></div>
   <div class="g"><div><small>Pedem</small><b>US$ ${f(x.preco,2)}</b></div><div><small>Preço padrão</small><b>US$ ${f(x.base,2)}</b></div><div><small>Lucro est.</small><b style="color:var(--ok)">${f(x.lucro_pct)}%</b></div></div>
-  <div style="margin-top:8px"><span class="tag ${x.giro>=10?"ok":"al"}">gira ${f(x.giro,1)}/dia</span><span class="tag">US$ ${f(x.lucro_usd,2)} de lucro</span></div>
-  <a class="ab" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir no CSFloat</a></div>`).join("")||'<div class="vazio">Nenhuma oportunidade nas últimas 48 h.<br>A nuvem continua procurando a cada 3 min.</div>';
+  <div class="ganho">💰 R$ ${f(x.lucro_usd*USD)} <small>(US$ ${f(x.lucro_usd,2)}) em ≈ ${dias(x.giro)} dias</small></div>
+  <div style="margin-top:6px"><span class="tag ${x.giro>=10?"ok":"al"}">gira ${f(x.giro,1)}/dia</span></div>
+  <a class="ab" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir no CSFloat</a></div>`).join("")||'<div class="vazio">Nenhuma oportunidade nas últimas 48 h.<br>O PC procura a cada 10 min (Chrome aberto).</div>';
   grafico();melhores();rank()
 }
 function grafico(){
