@@ -47,6 +47,7 @@ nav button{flex:1;background:none;border:0;color:var(--mu);font-size:11px;paddin
 [hidden]{display:none!important}
 .ganho{margin-top:10px;font-size:17px;font-weight:800;color:var(--ok)}.ganho small{color:var(--mu);font-weight:600;font-size:12px}
 .sel{scrollbar-width:none}.sel::-webkit-scrollbar{display:none}
+.tl{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:800;font-size:12px;background:#2a1f0a;color:#f5c451}.tl.urg{background:#3a1416;color:#ff7b72}.teto{margin-top:10px;font-size:17px;font-weight:800;color:var(--ok)}.teto small{color:var(--mu);font-weight:600;font-size:12px}
 </style>
 </head>
 <body>
@@ -65,6 +66,10 @@ nav button{flex:1;background:none;border:0;color:var(--mu);font-size:11px;paddin
   <div id="lista"></div>
 </section>
 
+<section id="s-le">
+  <div class="card"><div class="nome">🔨 Leilões com margem</div><div class="mu" id="leInfo">Leilões do CSFloat com o lance atual abaixo do que vale a pena pagar. Você aprova e dá o lance no site.</div></div>
+  <div id="leLista"></div>
+</section>
 <section id="s-an">
   <div class="card"><div class="nome">Desconto × lucro</div><div class="mu">Cada bolha é uma oportunidade; quanto maior, mais a skin gira. Toque para ver.</div><div id="grafico"></div><div class="mu" id="det" style="margin-top:6px">&nbsp;</div></div>
   <div class="card"><div class="nome">Melhores apostas</div><div class="mu" style="margin-bottom:6px">Nota = lucro % × giro (lucra bem <i>e</i> vende rápido).</div><div id="melhores"></div></div>
@@ -73,16 +78,16 @@ nav button{flex:1;background:none;border:0;color:var(--mu);font-size:11px;paddin
 <section id="s-sk"><div class="card"><div class="nome">Skins que a nuvem vigia</div><div class="mu" style="margin-bottom:6px">Ordenadas por vendas por dia no CSFloat.</div><div id="rank"></div></div></section>
 
 <section id="s-aj">
-  <div class="card"><div class="nome">Ajustes do vigia</div>
+  <div class="card"><div class="nome">Ajustes do caçador</div><div class="mu" style="margin:2px 0 8px">O PC lê estes valores a cada rodada (até 10 min). O tópico ntfy é onde chegam os avisos no celular.</div>
     <div class="dois"><div><label>Desconto mín. %</label><input id="fd" inputmode="decimal"></div><div><label>Lucro mín. %</label><input id="fl" inputmode="decimal"></div></div>
     <div class="dois"><div><label>Giro mín. (vendas/dia)</label><input id="fg" inputmode="decimal"></div><div><label>Tópico ntfy (avisos)</label><input id="fn" autocapitalize="off"></div></div>
     <div class="dois"><div><label>Preço mín. US$</label><input id="fp1" inputmode="decimal"></div><div><label>Preço máx. US$</label><input id="fp2" inputmode="decimal"></div></div>
     <button class="p" id="fs">Salvar</button> <span class="mu" id="fm"></span></div>
-  <div class="card"><div class="nome">Registro da nuvem</div><div id="log"></div></div>
+  <div class="card"><div class="nome">Registro do caçador e erros</div><div id="log"></div></div>
   <button class="s" id="sair">Sair deste aparelho</button>
 </section>
 </main>
-<nav id="nav" hidden><button data-s="op" class="on"><b>🎯</b>Ofertas</button><button data-s="an"><b>📊</b>Análise</button><button data-s="sk"><b>🔥</b>Skins</button><button data-s="aj"><b>⚙️</b>Ajustes</button></nav>
+<nav id="nav" hidden><button data-s="op" class="on"><b>🎯</b>Ofertas</button><button data-s="le"><b>🔨</b>Leilões</button><button data-s="an"><b>📊</b>Análise</button><button data-s="sk"><b>🔥</b>Skins</button><button data-s="aj"><b>⚙️</b>Ajustes</button></nav>
 <script>
 const API="https://hixgeulpxlmlnxcecthx.supabase.co/functions/v1/skins-api";
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -100,9 +105,9 @@ async function carregar(){
   const r=await chamar({acao:"oportunidades",codigo:cod()});
   if(!r.ok){if(r.erro==="código incorreto"){guardar("");logado(false);$("sub").textContent="Código incorreto."}else $("sub").textContent="Erro: "+r.erro;$("dot").className="dot off";$("vivo").textContent="offline";return}
   D=r;logado(true);
-  const ativo=r.ultima&&(Date.now()-new Date(r.ultima))<15*6e4;
-  $("dot").className="dot "+(ativo?"on":"off");$("vivo").textContent=ativo?"nuvem ativa":"parada";
-  $("sub").textContent=r.temChave?("Última checagem "+(r.ultima?ha(r.ultima):"—")):"⚠️ Falta enviar a chave do CSFloat pela extensão";
+  const ativo=r.ultima&&(Date.now()-new Date(r.ultima))<25*6e4;
+  $("dot").className="dot "+(ativo?"on":"off");$("vivo").textContent=ativo?"PC ativo":"PC parado";
+  $("sub").textContent=ativo?("Última checagem do PC "+ha(r.ultima)):("⚠️ O PC não atualiza "+(r.ultima?ha(r.ultima):"ainda")+": ligue o PC e deixe o Chrome aberto");
   desenhar()
 }
 function desenhar(){
@@ -116,7 +121,17 @@ function desenhar(){
   <div class="ganho">💰 R$ ${f(x.lucro_usd*USD)} <small>(US$ ${f(x.lucro_usd,2)}) em ≈ ${dias(x.giro)} dias</small></div>
   <div style="margin-top:6px"><span class="tag ${x.giro>=10?"ok":"al"}">gira ${f(x.giro,1)}/dia</span></div>
   <a class="ab" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir no CSFloat</a></div>`).join("")||'<div class="vazio">Nenhuma oportunidade nas últimas 48 h.<br>O PC procura a cada 10 min (Chrome aberto).</div>';
-  grafico();melhores();rank()
+  grafico();melhores();rank();leiloes()
+}
+const resta=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m<60?m+" min":m<1440?Math.floor(m/60)+"h"+String(m%60).padStart(2,"0"):Math.floor(m/1440)+" d "+Math.floor(m%1440/60)+"h"};
+function leiloes(){
+  const L=(D.leiloes||[]).filter(x=>new Date(x.fim)>Date.now());
+  $("leInfo").textContent=L.length?`${L.length} leilão(ões) com margem. Você aprova: abra o leilão e dê o lance até o teto.`:"Nenhum leilão com margem agora. O PC confere a cada 10 min.";
+  $("leLista").innerHTML=L.map(x=>{const falta=new Date(x.fim)-Date.now(),lucro=(x.pred*0.97*0.98*0.975*0.99)-x.lance*1.064;return `<div class="card"><div class="top"><div><div class="nome">${esc(x.nome)}</div><div class="mu">float ${f(x.float,4)}${x.adesivos?` · ${x.adesivos} adesivo(s)`:""}</div></div><span class="tl ${falta<36e5?"urg":""}">${resta(falta)}</span></div>
+  <div class="teto">Dar lance até US$ ${f(x.teto,2)} <small>(R$ ${f(x.teto*USD)} · ${f(100-x.teto/x.pred*100)}% abaixo da referência)</small></div>
+  <div class="g"><div><small>Lance mínimo</small><b>US$ ${f(x.lance,2)}</b></div><div><small>Referência</small><b>US$ ${f(x.pred,2)}</b></div><div><small>${x.buff?"Buff":"Lucro no mín."}</small><b>${x.buff?"US$ "+f(x.buff,2):"US$ "+f(lucro,2)}</b></div></div>
+  <div class="mu" style="margin-top:6px">Se ganhar pelo lance mínimo: lucro ≈ <b style="color:var(--ok)">R$ ${f(lucro*USD)}</b></div>
+  <a class="ab" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir o leilão</a></div>`}).join("")
 }
 function grafico(){
   const o=D.oport;if(!o.length){$("grafico").innerHTML='<div class="vazio">Sem dados ainda.</div>';return}
@@ -138,7 +153,7 @@ function rank(){
 }
 async function ajustes(){
   const r=await chamar({acao:"config-get",codigo:cod()});if(r.ok){const c=r.cfg;$("fd").value=c.desc_min;$("fl").value=c.lucro_min;$("fg").value=c.giro_min;$("fn").value=c.ntfy||"";$("fp1").value=c.pmin;$("fp2").value=c.pmax}
-  const l=await chamar({acao:"log",codigo:cod()});$("log").innerHTML=(l.log||[]).slice(0,15).map(x=>`<div class="log">${new Date(x.t).toLocaleString("pt-BR")} · ${esc(x.m)}</div>`).join("")||'<div class="mu">Sem registros.</div>'
+  const l=await chamar({acao:"log",codigo:cod()});$("log").innerHTML=(l.log||[]).slice(0,15).map(x=>`<div class="log"${/^ERRO|falhou/.test(x.m)?' style="color:#ff7b72"':""}>${new Date(x.t).toLocaleString("pt-BR")} · ${esc(x.m)}</div>`).join("")||'<div class="mu">Sem registros.</div>'
 }
 $("fs").onclick=async()=>{const n=i=>parseFloat(String($(i).value).replace(",","."));const r=await chamar({acao:"config-set",codigo:cod(),cfg:{desc_min:n("fd"),lucro_min:n("fl"),giro_min:n("fg"),pmin:n("fp1"),pmax:n("fp2"),ntfy:$("fn").value.trim(),refazer_lista:true}});$("fm").textContent=r.ok?"Salvo ✓ (a lista é refeita em até 3 min)":"Erro: "+r.erro};
 $("entrar").onclick=()=>{try{localStorage.setItem("usr",$("usr").value.trim())}catch(e){}guardar($("cod").value.trim());carregar()};
@@ -148,6 +163,8 @@ $("nav").onclick=e=>{const b=e.target.closest("button");if(b)ir(b.dataset.s)};
 $("ord").onclick=e=>{const b=e.target.closest("button");if(!b)return;ord=b.dataset.o;document.querySelectorAll("#ord button").forEach(x=>x.classList.toggle("on",x===b));desenhar()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cod())carregar()});
 setInterval(()=>{if(!document.hidden&&cod())carregar()},60000);
+$("sub").onclick=()=>{if(cod())carregar()};
+setInterval(()=>{if(!document.hidden&&$("s-le").classList.contains("on"))leiloes()},30000);
 if(cod())carregar();
 </script>
 </body>
