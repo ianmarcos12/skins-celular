@@ -109,6 +109,7 @@ body.fora .chip{visibility:hidden}
  .sel button{min-height:38px;flex:none;padding:0 16px;font-size:13px}
  nav button{min-height:44px}
 }
+.ades{margin-top:8px;padding:8px 10px;border-radius:8px;background:#2a2410;color:#f3d98b;font-size:12.5px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -184,6 +185,7 @@ function desenhar(){
   <div class="g"><div><small>Pedem</small><b>US$ ${f(x.preco,2)}</b></div><div><small>Preço padrão</small><b>US$ ${f(x.base,2)}</b></div><div><small>Lucro est.</small><b style="color:var(--ok)">${f(x.lucro_pct)}%</b></div></div>
   <div class="ganho">💰 R$ ${f(x.lucro_usd*USD)} <small>(US$ ${f(x.lucro_usd,2)}) em ≈ ${dias(x.giro)} dias</small></div>
   <div style="margin-top:6px"><span class="tag ${x.giro>=10?"ok":"al"}">gira ${f(x.giro,1)}/dia</span></div>
+  ${x.ades_txt?`<div class="ades">🏷️ ${esc(x.ades_txt)}</div>`:""}
   <a class="ab" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir no CSFloat</a></div>`).join("")||(D.oport.length?'<div class="vazio"><span>🔎</span><b>Nada encontrado</b>Nenhuma skin combina com a busca. Limpe o campo para ver todas.</div>':'<div class="vazio"><span>🎯</span><b>Nenhuma oportunidade nas últimas 48 h</b>O PC procura a cada 10 min com o Chrome aberto. Se a lista continuar vazia, baixe o desconto ou o lucro mínimo em Ajustes.</div>');
   grafico();melhores();rank();leiloes()
 }
@@ -195,6 +197,8 @@ function leiloes(){
   $("leLista").innerHTML=L.map(x=>{const falta=new Date(x.fim)-Date.now(),lucro=(x.pred*0.97*0.98*0.975*0.99)-x.lance*1.064;return `<div class="card"><div class="top"><div><div class="nome">${esc(x.nome)}</div><div class="mu">float ${f(x.float,4)}${x.adesivos?` · ${x.adesivos} adesivo(s)`:""}</div></div><span class="tl ${falta<36e5?"urg":""}">${resta(falta)}</span></div>
   <div class="teto">Dar lance até US$ ${f(x.teto,2)} <small>(R$ ${f(x.teto*USD)} · ${f(100-x.teto/x.pred*100)}% abaixo da referência)</small></div>
   <div class="g"><div><small>Lance mínimo</small><b>US$ ${f(x.lance,2)}</b></div><div><small>Referência</small><b>US$ ${f(x.pred,2)}</b></div><div><small>${x.buff?"Buff":"Lucro no mín."}</small><b>${x.buff?"US$ "+f(x.buff,2):"US$ "+f(lucro,2)}</b></div></div>
+  ${x.ades_txt?`<div class="ades">🏷️ ${esc(x.ades_txt)}</div>`:""}
+  <div class="mu" style="margin-top:6px">Dados de ${ha(x.atualizado)}: o lance pode ter subido, confira no CSFloat antes.</div>
   <div class="mu" style="margin-top:6px">Se ganhar pelo lance mínimo: lucro ≈ <b style="color:var(--ok)">R$ ${f(lucro*USD)}</b></div>
   <a class="ab" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir o leilão</a></div>`}).join("")||`<div class="vazio"><span>🔨</span><b>${qL&&(D.leiloes||[]).length?"Nada encontrado":"Nenhum leilão com margem agora"}</b>${qL&&(D.leiloes||[]).length?"Nenhum leilão combina com a busca.":"Quando o lance atual de um leilão ficar abaixo do teto, ele aparece aqui."}</div>`
 }
