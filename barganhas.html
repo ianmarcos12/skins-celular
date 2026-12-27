@@ -6,9 +6,10 @@
 <!-- Base visual: Tabler (MIT, github.com/tabler/tabler). Mesmo arquivo no PC e na internet. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/css/tabler.min.css" integrity="sha384-/ea2u2a05L5X2HeqqL2ko3ZiUjGPXUttHj30rZ+RegStzVOyUTgHIBFs23OAoEZJ" crossorigin="anonymous">
 <style>
-:root{--mais:#1a7f45;--menos:#c0362c;--marca:#465fff}
+@font-face{font-family:Outfit;src:url("https://cdn.jsdelivr.net/npm/@fontsource-variable/outfit@6.0.0/files/outfit-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--tblr-font-sans-serif:Outfit,"Segoe UI",system-ui,sans-serif;--mais:#1a7f45;--menos:#c0362c;--marca:#465fff}
 [data-bs-theme=dark]{--mais:#5fd08a;--menos:#ff8a80;--marca:#8296ff}
-body{font-variant-numeric:tabular-nums}
+body{font-family:var(--tblr-font-sans-serif);font-size:15px;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 #app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
 #menu{position:sticky;top:0;height:100vh;padding:20px 14px;border-right:1px solid var(--tblr-border-color);background:var(--tblr-bg-surface);display:flex;flex-direction:column;gap:4px}
