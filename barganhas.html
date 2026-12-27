@@ -1,50 +1,118 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Barganhas ao vivo</title>
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giro de skins</title>
+<!-- Base visual: Tabler (MIT, github.com/tabler/tabler). Mesmo arquivo no PC e na internet. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/css/tabler.min.css" integrity="sha384-/ea2u2a05L5X2HeqqL2ko3ZiUjGPXUttHj30rZ+RegStzVOyUTgHIBFs23OAoEZJ" crossorigin="anonymous">
 <style>
-:root{--f:#14161b;--c:#1c1f26;--l:#2c313b;--t:#eceef2;--s:#9aa3b2;--v:#6fd08c;--r:#f0837a;--a:#f2c063}
-*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
-main{max-width:1180px;margin:auto;padding:28px 20px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px}
-#st{color:var(--s)}#st.mal{color:var(--r)}.cx{overflow-x:auto;background:var(--c);border:1px solid var(--l);border-radius:10px}
-table{border-collapse:collapse;width:100%;min-width:900px;font-variant-numeric:tabular-nums}th{text-align:right;color:var(--s);font-weight:600;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--l)}
-td{padding:8px 12px;border-bottom:1px solid var(--l);text-align:right;white-space:nowrap}tr:last-child td{border-bottom:0}th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}
-.n{display:flex;gap:12px;align-items:center;white-space:normal;min-width:270px}.n img{width:76px;height:52px;object-fit:contain;flex:none}a{color:var(--t);text-underline-offset:3px}a:hover{color:var(--a)}
-small{color:var(--s);display:block}.mais{color:var(--v);font-weight:600}.menos{color:var(--r);font-weight:600}.fora td{opacity:.5}.fora td:last-child{opacity:1;color:var(--r)}
-@keyframes m{from{background:#6b5522}}.mudou{animation:m 4s ease-out}@media(prefers-reduced-motion:reduce){.mudou{animation:none;outline:1px solid var(--a)}}
-p.nota{color:var(--s);max-width:75ch}
-#login{max-width:360px;margin-top:28px}#login label{display:block;margin-bottom:6px;color:var(--s)}#login input,#login button{font:inherit;width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--l);background:var(--c);color:var(--t)}#login button{margin-top:10px;background:var(--a);color:#1b1608;font-weight:600;cursor:pointer}:focus-visible{outline:2px solid var(--a);outline-offset:2px}[hidden]{display:none!important}#sair{background:none;border:0;color:var(--s);font:inherit;text-decoration:underline;cursor:pointer;padding:12px 0}</style></head><body><main><h1>Barganhas ao vivo</h1><div id="st">Digite seu código de acesso.</div><form id="login"><label for="cod">Código de acesso (o mesmo da página de skins)</label><input id="cod" type="password" autocomplete="current-password" required><button>Entrar</button></form><div id="tudo" hidden>
-<h2>Barganhando agora</h2><div class="cx"><table><thead><tr><th>Skin</th><th>Pedido</th><th>Mínimo</th><th>Sua oferta</th><th>Aceito até</th><th>Saída</th><th>Lucro na oferta</th><th>Situação</th></tr></thead><tbody id="negociando"></tbody></table></div>
-<h2>Pedidos de compra</h2><p class="nota">A compra fecha sozinha se alguém anunciar dentro do valor e do float. O saldo não fica preso.</p><div class="cx"><table><thead><tr><th>Skin</th><th>Pago até</th><th>Preço normal</th><th>Saída</th><th>Lucro estimado</th><th>Situação</th></tr></thead><tbody id="pedidos"></tbody></table></div>
-<h2>Outras boas para barganhar</h2><p class="nota" id="cr"></p><div class="cx"><table><thead><tr><th>Skin</th><th>Pedido</th><th>Mínimo</th><th>Desconto</th><th>Preço normal</th><th>Abaixo do normal</th><th>Saída</th><th>Lucro no mínimo</th><th>Situação</th></tr></thead><tbody id="oportunidade"></tbody></table></div>
-<p class="nota">Preço, mínimo e situação do anúncio vêm do CSFloat pelo PC de casa, a cada 20 segundos. O lucro usa as vendas parecidas anotadas em 27/12, já com a taxa de 2%, sem depósito nem saque. <span id="of"></span></p><p class="nota" id="cs"></p><button id="sair">Sair</button></div></main>
+:root{--mais:#1a7f45;--menos:#c0362c;--marca:#465fff}
+[data-bs-theme=dark]{--mais:#5fd08a;--menos:#ff8a80;--marca:#8296ff}
+body{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+#app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+#menu{position:sticky;top:0;height:100vh;padding:20px 14px;border-right:1px solid var(--tblr-border-color);background:var(--tblr-bg-surface);display:flex;flex-direction:column;gap:4px}
+#menu strong{font-size:18px;padding:4px 12px 18px}
+#menu a,#menu button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:inherit;text-decoration:none;background:none;border:0;font:inherit;text-align:left;cursor:pointer}
+#menu a:hover,#menu button:hover{background:var(--tblr-bg-surface-secondary)}
+#menu a.aqui{background:color-mix(in srgb,var(--marca) 16%,transparent);color:var(--marca);font-weight:600}
+#menu a .badge{margin-left:auto}#menu svg{width:20px;height:20px;flex:none}
+#menu .fim{margin-top:auto}
+main{padding:26px 28px 60px;max-width:1360px;width:100%}
+section{margin-top:34px;scroll-margin-top:16px}section h2{font-size:18px;margin:0 0 4px}section>p{color:var(--tblr-secondary);max-width:75ch;margin:0 0 14px}
+.grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.numeros{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:18px}
+.numeros .card{padding:18px}.numeros b{font-size:24px;line-height:1.25;display:block}.numeros small,.det dt{color:var(--tblr-secondary)}
+.barra{height:8px;border-radius:4px;background:var(--tblr-bg-surface-tertiary,var(--tblr-border-color));margin:10px 0 6px;overflow:hidden}.barra i{display:block;height:100%;background:var(--marca);border-radius:4px}
+.skin{overflow:hidden;display:flex;flex-direction:column}
+.foto{height:150px;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--marca) 26%,transparent),transparent 70%),var(--tblr-bg-surface-secondary)}.foto img{width:100%;height:150px;object-fit:contain}.foto svg{width:44px;height:44px;opacity:.45}
+.corpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}.corpo h3{font-size:15px;margin:0;line-height:1.35}.corpo h3 a{color:inherit}.sub{color:var(--tblr-secondary);font-size:13px}
+.selos{display:flex;gap:6px;flex-wrap:wrap}.selos .badge{white-space:normal;text-align:left;line-height:1.3}
+.det{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:auto 0 0}.det dt{font-weight:400}.det dd{margin:0;text-align:right;font-weight:600;border-radius:4px}
+.mais{color:var(--mais)}.menos{color:var(--menos)}.fora{opacity:.6}
+@keyframes m{from{background:color-mix(in srgb,var(--marca) 45%,transparent)}}.mudou{animation:m 4s ease-out}
+.vazio{padding:22px;color:var(--tblr-secondary)}
+details summary{cursor:pointer;padding:12px 0;margin-top:10px;font-weight:600}
+#st{color:var(--tblr-secondary)}#st.mal{color:var(--menos)}
+#login{max-width:360px;margin:14vh auto 0;padding:24px}#login h1{font-size:22px}#login button{width:100%;margin-top:12px}
+:focus-visible{outline:2px solid var(--marca)!important;outline-offset:2px}
+footer{margin-top:36px;color:var(--tblr-secondary);font-size:13px;max-width:80ch}
+@media(max-width:860px){
+ #app{display:block}main{padding:18px 16px 100px}
+ #menu{position:fixed;inset:auto 0 0;height:auto;z-index:10;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--tblr-border-color)}
+ #menu strong,#menu a .badge{display:none}#menu a,#menu button{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px;min-height:48px}#menu .fim{margin:0}#sair{display:none!important}
+ .numeros{grid-template-columns:1fr 1fr;gap:10px}.numeros .card{padding:14px}.numeros b{font-size:19px}.grade{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.mudou{animation:none;outline:1px solid var(--marca)}}
+</style>
+</head>
+<body>
+<form id="login" class="card" hidden><h1>Giro de skins</h1><label class="form-label" for="cod">Código de acesso (o mesmo da página de skins)</label><input class="form-control" id="cod" type="password" autocomplete="current-password" required><button class="btn btn-primary">Entrar</button><p id="erroLogin" class="menos mt-2 mb-0" role="alert"></p></form>
+<div id="app" hidden>
+<nav id="menu" aria-label="Seções"><strong>Giro de skins</strong>
+<a href="#resumo" class="aqui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v8H4zM4 16h6v4H4zM14 12h6v8h-6zM14 4h6v4h-6z"/></svg><span>Resumo</span></a>
+<a href="#barganhando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h14l-4-4M17 14H3l4 4"/></svg><span>Ofertas</span><span class="badge" id="n1"></span></a>
+<a href="#pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19a1 1 0 1 0 .01 0M17 19a1 1 0 1 0 .01 0M17 17H6V3H4M6 5l14 1-1 7H6"/></svg><span>Pedidos</span><span class="badge" id="n2"></span></a>
+<a href="#pensando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14M21 21l-6-6"/></svg><span>Pensando</span><span class="badge" id="n3"></span></a>
+<a href="#compradas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>Compradas</span><span class="badge" id="n4"></span></a>
+<button id="tema" class="fim" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"/></svg><span>Tema</span></button>
+<button id="sair" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8V5H4v14h10v-3M9 12h12l-3-3M21 12l-3 3"/></svg><span>Sair</span></button></nav>
+<main>
+<div id="resumo"><h1 class="mb-1">Resumo</h1><div id="st" role="status">Carregando…</div><div class="numeros" id="numeros"></div></div>
+<section id="barganhando"><h2>Barganhando agora</h2><p>Ofertas enviadas ou esperando a nossa resposta.</p><div class="grade" id="g1"></div></section>
+<section id="pedidos"><h2>Pedidos de compra</h2><p>A compra fecha sozinha se alguém anunciar dentro do valor e do float. O saldo não fica preso.</p><div class="grade" id="g2"></div></section>
+<section id="pensando"><h2>Pensando em ofertar</h2><p id="cr"></p><div class="grade" id="g3"></div><details><summary id="outras"></summary><div class="grade" id="g5"></div></details></section>
+<section id="compradas"><h2>Compradas</h2><p>Quando libera, por quanto anunciar e o lucro de verdade.</p><div class="grade" id="g4"></div></section>
+<footer><p>Preços e situação dos anúncios vêm do CSFloat pelo PC de casa. O lucro é estimado pelas vendas parecidas, já com a taxa de 2%, sem depósito nem saque. <span id="of"></span></p><p id="cs"></p><button id="sair2" class="btn" type="button">Sair</button></footer>
+</main></div>
 <script>
-const $=i=>document.getElementById(i),us=v=>v==null?"–":"US$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let velho={},ultimo=null,erro=null;
-const sit=i=>i.estado==="sold"?"Vendida":i.estado&&i.estado!=="listed"?"Fora do ar":i.grupo==="negociando"?situacaoOferta(i):i.estado?"À venda":"Carregando…";
-let ofertas={};function situacaoOferta(i){const o=ofertas[i.id];if(!o)return i.situacao;const v=us(o.preco);
- if(o.estado==="active")return o.tipo==="seller_offer"?"Vendedor pediu "+v:"Oferta ativa: "+v;
- return({accepted:"Aceita: ",declined:"Recusada: ",canceled:"Cancelada: ",expired:"Venceu: "}[o.estado]||o.estado+": ")+v}
-function pintar(e){ofertas=e.ofertas||{};ultimo=e.atualizado;erro=e.erro;const novo={},h={negociando:"",oportunidade:""};
- const lucro=(i,p)=>{if(p==null)return"–";const r=(i.venda*.98-p)*e.dolar;return`<span class="${r>=0?"mais":"menos"}">${r>=0?"+":"−"}R$ ${Math.abs(r).toFixed(0)}</span>`};
- const cr=e.criterio||{saidaMinima:5,lucroMinimo:5},rende=i=>i.minimo?100*(i.venda*.98/i.minimo-1):-99,giro=i=>i.estado==="listed"&&i.saida>=cr.saidaMinima&&rende(i)>=cr.lucroMinimo;
- const saida=i=>i.saida==null?"a medir":(i.saida>=10?"Alta":i.saida>=cr.saidaMinima?"Boa":"Baixa")+` (${i.saida<1?"menos de 1":Math.round(i.saida)}/dia)`;
- $("cr").textContent=`Bom giro = vende pelo menos ${cr.saidaMinima} por dia e rende ${cr.lucroMinimo}% ou mais, já com a taxa, se comprada no mínimo. Essas aparecem primeiro.`;
- for(const i of [...e.itens.filter(i=>i.grupo==="negociando"),...e.itens.filter(i=>i.grupo!=="negociando").sort((a,b)=>giro(b)-giro(a)||(giro(a)?rende(b)-rende(a):0))]){const k=(c,v)=>{const id=i.id+c;novo[id]=v;return id in velho&&velho[id]!==v?' class="mudou"':""};const fora=i.estado&&i.estado!=="listed",neg=i.grupo==="negociando";
-  h[i.grupo]+=`<tr${fora?' class="fora"':""}><td><div class="n">${i.foto?`<img src="${esc(i.foto)}" alt="" onerror="this.remove()">`:""}<div><a href="https://csfloat.com/item/${esc(i.id)}" target="_blank" rel="noopener">${esc(i.nome||i.id)}</a><small>float ${i.float?i.float.toFixed(3).replace(".",","):"–"}${i.nota?" · "+esc(i.nota):""}${giro(i)?` · <b class="mais">Bom giro</b>`:""}</small></div></div></td><td${k("p",i.pedido)}>${us(i.pedido)}</td><td${k("m",i.minimo)}>${us(i.minimo)}</td>`+
-  (neg?`<td>${us(i.oferta)}</td><td>${us(i.teto)}</td><td>${saida(i)}</td><td>${lucro(i,i.oferta)}</td>`:`<td>${i.pedido?Math.round(100-100*i.minimo/i.pedido)+"%":"–"}</td><td>${us(i.venda)}</td><td>${i.minimo?Math.round(100-100*i.minimo/i.venda)+"%":"–"}</td><td>${saida(i)}</td><td>${lucro(i,i.minimo)}</td>`)+`<td${k("s",sit(i))}>${esc(sit(i))}</td></tr>`}
- const fl=v=>v==null?"–":v.toFixed(2).replace(".",","),rs=(v,p)=>Math.round((v*.98-p)*e.dolar);
- h.pedidos=(e.pedidos||[]).map(o=>{const n=o.normal,s=o.estado==="active"?"Ativo":o.estado==="sumiu"?"Saiu da lista: comprado ou removido":o.estado;return`<tr${o.estado==="active"?"":' class="fora"'}><td><b>${esc(o.nome||"Pedido")}</b><small>float ${fl(o.de)} a ${fl(o.ate)} · ${o.qtd||1} unidade</small></td><td>${us(o.preco)}</td><td>${n?us(n[0])+" a "+n[1].toLocaleString("pt-BR",{minimumFractionDigits:2}):"–"}</td><td>${saida(o)}</td><td>${n?`<span class="${rs(n[0],o.preco)>=0?"mais":"menos"}">R$ ${rs(n[0],o.preco)} a ${rs(n[1],o.preco)}</span>`:"–"}</td><td>${esc(s)}</td></tr>`}).join("")||'<tr><td colspan="6">Nenhum pedido aberto.</td></tr>';
- for(const g in h)if($(g).dataset.h!==h[g]){$(g).innerHTML=h[g];$(g).dataset.h=h[g]}
- velho=novo;$("of").textContent=e.ofertasEm&&Date.now()-e.ofertasEm<180000?"Suas ofertas foram lidas às "+new Date(e.ofertasEm).toLocaleTimeString("pt-BR")+".":e.conferidoEm?"A resposta dos vendedores às suas ofertas depende do Claude, que conferiu por último em "+new Date(e.conferidoEm).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+".":"";const q=e.consultas;$("cs").textContent=q?`Consultas ao CSFloat na última hora: buscas ${q.busca[0]} de ${q.busca[1]}, históricos ${q.historico[0]} de ${q.historico[1]}, ofertas ${q.ofertas[0]} de ${q.ofertas[1]}, anúncios ${q.anuncio[0]} de ${q.anuncio[1]}.`:"";relogio()}
-const API="https://hixgeulpxlmlnxcecthx.supabase.co/functions/v1/skins-barganhas";let motivo=null,espera=null,envio=null;
-const cod=()=>{try{return localStorage.getItem("cod")||""}catch{return""}},guardar=v=>{try{v?localStorage.setItem("cod",v):localStorage.removeItem("cod")}catch{}};
-function tela(ok){$("tudo").hidden=!ok;$("login").hidden=ok}
-function relogio(){if($("tudo").hidden)return;const s=ultimo?Math.max(0,Math.round((Date.now()-ultimo)/1000)):null,parado=envio!=null&&Date.now()-envio>120000;$("st").className=parado||motivo||erro?"mal":"";
- const ha=s==null?"Carregando…":s<120?`Preços de ${s} s atrás`:s<7200?`Preços de ${Math.round(s/60)} min atrás`:`Preços de ${Math.round(s/3600)} h atrás`;$("st").textContent=ha+(motivo?" · "+motivo:parado?" · o PC de casa parou de enviar: veja se está ligado":(envio?" · PC de casa ligado e enviando":"")+(erro?" · "+erro:""))}
+const $=i=>document.getElementById(i),noPC=["localhost","127.0.0.1"].includes(location.hostname);
+const ler$=k=>{try{return localStorage.getItem(k)||""}catch{return""}},guardar=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
+const us=v=>v==null?"–":"US$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}),brl=v=>`${v<0?"−":""}R$ ${Math.abs(Math.round(v)).toLocaleString("pt-BR")}`;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),fl=(v,n)=>v==null?"–":v.toFixed(n).replace(".",","),dia=s=>s?s.slice(0,10).split("-").reverse().slice(0,2).join("/"):"–";
+const selo=(t,c)=>`<span class="badge bg-${c}-lt">${esc(t)}</span>`;
+document.documentElement.dataset.bsTheme=ler$("tema")||"dark";$("tema").onclick=()=>{const d=document.documentElement,n=d.dataset.bsTheme==="dark"?"light":"dark";d.dataset.bsTheme=n;guardar("tema",n)};
+let velho={},ultimo=null,erro=null,motivo=null,envio=null,ligado=!noPC,espera=null;
+const cesta='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19a1 1 0 1 0 .01 0M17 19a1 1 0 1 0 .01 0M17 17H6V3H4M6 5l14 1-1 7H6"/></svg>';
+function pintar(e){
+ ultimo=e.atualizado;erro=e.erro;const novo={},of=e.ofertas||{},cr=e.criterio||{saidaMinima:5,lucroMinimo:5};
+ const real=(v,p)=>(v*.98-p)*e.dolar,rende=i=>i.minimo?100*(i.venda*.98/i.minimo-1):-99,giro=i=>i.saida>=cr.saidaMinima&&rende(i)>=cr.lucroMinimo;
+ const din=v=>`<span class="${v>=0?"mais":"menos"}">${brl(v)}</span>`,saida=i=>i.saida==null?"a medir":`${i.saida>=10?"Alta":i.saida>=cr.saidaMinima?"Boa":"Baixa"} (${i.saida<1?"menos de 1":Math.round(i.saida)}/dia)`;
+ const cartao=(id,{nome,link,foto,sub,selos,linhas,fora})=>`<article class="card skin${fora?" fora":""}"><div class="foto">${foto?`<img src="${esc(foto)}" alt="" onerror="this.remove()">`:cesta}</div><div class="corpo"><div><h3>${link?`<a href="https://csfloat.com/item/${esc(link)}" target="_blank" rel="noopener">${esc(nome)}</a>`:esc(nome)}</h3><div class="sub">${sub}</div></div><div class="selos">${selos}</div><dl class="det">${linhas.map(([t,v])=>{const k=id+t;novo[k]=v;return`<dt>${t}</dt><dd${k in velho&&velho[k]!==v?' class="mudou"':""}>${v}</dd>`}).join("")}</dl></div></article>`;
+ const fora=i=>i.estado&&i.estado!=="listed",base=i=>({nome:i.nome||"Carregando…",link:i.id,foto:i.foto,sub:`float ${fl(i.float,3)}${i.nota?" · "+esc(i.nota):""}`,fora:fora(i)});
+ const situacao=i=>{if(i.estado==="sold")return selo("Vendida","red");if(fora(i))return selo("Fora do ar","red");const o=of[i.id];if(!o)return i.situacao?selo(i.situacao,"secondary"):"";const v=us(o.preco);
+  if(o.estado==="active")return o.tipo==="seller_offer"?selo("Vendedor pediu "+v,"orange"):selo("Nossa oferta está aberta","blue");
+  return({accepted:selo("Aceita: "+v,"green"),declined:selo("Recusada: "+v,"red"),canceled:selo("Cancelada: "+v,"secondary"),expired:selo("Venceu: "+v,"secondary")})[o.estado]||selo(o.estado,"secondary")};
+ const h={},neg=e.itens.filter(i=>i.grupo==="negociando"),ops=e.itens.filter(i=>i.grupo!=="negociando"),boas=ops.filter(i=>!fora(i)&&!i.encerrada&&giro(i)).sort((a,b)=>rende(b)-rende(a)),resto=ops.filter(i=>!boas.includes(i)),ped=e.pedidos||[],gir=(e.giros||[]).filter(g=>g.skin);
+ h.g1=neg.map(i=>cartao(i.id,{...base(i),selos:situacao(i),linhas:[["Vendedor pede",us(i.pedido)],["Nossa oferta",us(i.oferta)],["Vou até",us(i.teto)],["Preço normal",us(i.venda)],["Saída",saida(i)],["Lucro na oferta",din(real(i.venda,i.oferta))]]})).join("");
+ h.g2=ped.map(o=>{const n=o.normal,a=o.estado==="active";return cartao(o.oferta,{nome:o.nome||"Pedido",sub:`float ${fl(o.de,2)} a ${fl(o.ate,2)} · ${o.qtd||1} unidade`,fora:!a,selos:a?selo("Ativo","green"):selo(o.estado==="sumiu"?"Saiu da lista: comprado ou removido":o.estado,"orange"),linhas:[["Pago até",us(o.preco)],["Preço normal",n?us(n[0])+" a "+fl(n[1],2):"–"],["Saída",saida(o)],["Lucro estimado",n?din(real(n[0],o.preco))+" a "+din(real(n[1],o.preco)):"–"]]})}).join("");
+ const op=i=>cartao(i.id,{...base(i),selos:(boas.includes(i)?selo("Bom giro","green"):"")+situacao(i),linhas:[["Vendedor pede",us(i.pedido)],["Mínimo que dá para ofertar",us(i.minimo)],["Preço normal",us(i.venda)],["Saída",saida(i)],["Lucro se sair no mínimo",i.minimo?din(real(i.venda,i.minimo)):"–"]]});
+ h.g3=boas.map(op).join("");h.g5=resto.map(op).join("");
+ h.g4=gir.map(g=>{const v=!!g.data_venda;return cartao("g"+g.skin+g.data_compra,{nome:g.skin,sub:`float ${fl(g.float,3)} · comprada em ${dia(g.data_compra)}`,selos:v?selo("Vendida em "+dia(g.data_venda),"green"):g.libera_em&&Date.parse(g.libera_em)>Date.now()?selo("Libera em "+dia(g.libera_em),"orange"):selo("Liberada","blue"),linhas:v?[["Pagamos",us(g.pago_usd)],["Vendida por",us(g.vendido_usd)],["Lucro real",g.lucro_brl==null?"–":din(g.lucro_brl)]]:[["Pagamos",us(g.pago_usd)],["Anunciar por",us(g.anunciar_usd)],["Aceito até",us(g.minimo_usd)]]})}).join("");
+ const vazio={g1:"Nenhuma oferta aberta.",g2:"Nenhum pedido aberto.",g3:"Nenhuma skin passa no critério agora.",g4:"Nenhuma compra ainda. A primeira aparece aqui assim que fechar.",g5:"Nenhuma."};
+ const s=e.saldo,l=e.limites,parado=gir.filter(g=>!g.data_venda).reduce((t,g)=>t+(g.valor_agora_usd??g.pago_usd??0),0),feitos=gir.filter(g=>g.data_venda),lucro=feitos.reduce((t,g)=>t+(g.lucro_brl||0),0),total=s?s.livre+s.reservado+parado:null;
+ const caixa=(t,v,x)=>`<div class="card"><small>${t}</small><b>${v}</b><small>${x}</small></div>`;
+ h.numeros=caixa("Saldo livre",s?us(s.livre):"–",s?brl(s.livre*e.dolar):"Esperando o PC")+caixa("Reservado em ofertas",s?us(s.reservado):"–","Volta se recusarem")+caixa("Lucro real do teste",feitos.length?din(lucro):"R$ 0",feitos.length?`${feitos.length} venda(s) fechada(s)`:"Nenhuma venda ainda")+
+  (l?`<div class="card"><small>Total e limite para parar</small><b>${us(total)}</b><div class="barra"><i style="width:${total==null?0:Math.max(2,Math.min(100,100*(total-l.piso)/(l.inicio-l.piso)))}%"></i></div><small>${total==null?"":total<=l.piso?"Chegou no limite: parar de comprar":`Faltam ${us(total-l.piso)} para o limite de ${us(l.piso)}`}</small></div>`:"");
+ for(const g in h){const x=h[g]||`<div class="card vazio">${vazio[g]}</div>`;if($(g).dataset.h!==x){$(g).innerHTML=x;$(g).dataset.h=x}}
+ $("n1").textContent=neg.length;$("n2").textContent=ped.filter(o=>o.estado==="active").length;$("n3").textContent=boas.length;$("n4").textContent=gir.length;
+ $("cr").textContent=`Vendem pelo menos ${cr.saidaMinima} por dia e rendem ${cr.lucroMinimo}% ou mais se o vendedor aceitar o mínimo, o que nem sempre acontece.`;$("outras").textContent=`Outras que acompanho, mas não compensam agora (${resto.length})`;
+ $("of").textContent=e.ofertasEm?"Ofertas lidas às "+new Date(e.ofertasEm).toLocaleTimeString("pt-BR").slice(0,5)+".":"";
+ const q=e.consultas;$("cs").textContent=q?`Consultas ao CSFloat na última hora: buscas ${q.busca[0]} de ${q.busca[1]}, históricos ${q.historico[0]} de ${q.historico[1]}, ofertas ${q.ofertas[0]} de ${q.ofertas[1]}, anúncios ${q.anuncio[0]} de ${q.anuncio[1]}.`:"";
+ velho=novo;relogio()}
+function relogio(){if($("app").hidden)return;const s=ultimo?Math.max(0,Math.round((Date.now()-ultimo)/1000)):null,parou=!noPC&&envio!=null&&Date.now()-envio>120000;
+ const ha=s==null?"Carregando…":s<120?`Preços de ${s} s atrás`:s<7200?`Preços de ${Math.round(s/60)} min atrás`:`Preços de ${Math.round(s/3600)} h atrás`,aviso=!ligado?"desconectada: abra o arquivo abrir-tabela.bat de novo":motivo||(parou?"o PC de casa parou de enviar: veja se está ligado":erro);
+ $("st").className=aviso?"mal":"";$("st").textContent=ha+(aviso?" · "+aviso:noPC?"":" · PC de casa ligado e enviando")}
+const tela=ok=>{$("app").hidden=!ok;$("login").hidden=ok};
+const API="https://hixgeulpxlmlnxcecthx.supabase.co/functions/v1/skins-barganhas";
 async function ler(codigo){clearTimeout(espera);let r;try{const x=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({acao:"ler",codigo})});r=await x.json()}catch{r={ok:false,erro:"sem internet"}}
- if(r.erro==="código incorreto"){guardar("");tela(false);$("st").className="mal";$("st").textContent="Código incorreto.";return}
- if(r.ok){guardar(codigo);tela(true);motivo=null;envio=r.atualizado?Date.parse(r.atualizado):null;if(r.dados)pintar(r.dados)}else{motivo=r.erro;if($("tudo").hidden){$("st").className="mal";$("st").textContent="Não abriu: "+r.erro}}
- relogio();if(!$("tudo").hidden)espera=setTimeout(()=>document.hidden?0:ler(codigo),15000)}
-$("login").onsubmit=e=>{e.preventDefault();$("st").className="";$("st").textContent="Entrando…";ler($("cod").value.trim())};
-$("sair").onclick=()=>{clearTimeout(espera);guardar("");tela(false);$("cod").value="";$("st").className="";$("st").textContent="Você saiu."};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cod()&&!$("tudo").hidden)ler(cod())});setInterval(relogio,1000);if(cod())ler(cod());
-</script></body></html>
+ if(r.erro==="código incorreto"){guardar("cod","");tela(false);$("erroLogin").textContent="Código incorreto.";return}
+ if(r.ok){guardar("cod",codigo);$("erroLogin").textContent="";tela(true);motivo=null;envio=r.atualizado?Date.parse(r.atualizado):null;if(r.dados)pintar(r.dados)}else{motivo=r.erro;if($("app").hidden){tela(false);$("erroLogin").textContent="Não abriu: "+r.erro}}
+ relogio();if(!$("app").hidden)espera=setTimeout(()=>document.hidden?0:ler(codigo),15000)}
+if(noPC){tela(true);$("sair").hidden=$("sair2").hidden=true;const ev=new EventSource("/eventos");ev.onopen=()=>{ligado=true;relogio()};ev.onerror=()=>{ligado=false;relogio()};ev.onmessage=m=>{ligado=true;pintar(JSON.parse(m.data))}}
+else{$("login").onsubmit=e=>{e.preventDefault();$("erroLogin").textContent="Entrando…";ler($("cod").value.trim())};$("sair").onclick=$("sair2").onclick=()=>{clearTimeout(espera);guardar("cod","");tela(false);$("cod").value=""};
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ler$("cod")&&!$("app").hidden)ler(ler$("cod"))});const c=ler$("cod");c?ler(c):tela(false)}
+setInterval(relogio,1000);
+const olho=new IntersectionObserver(v=>{for(const x of v)if(x.isIntersecting)document.querySelectorAll("#menu a").forEach(a=>a.classList.toggle("aqui",a.hash==="#"+x.target.id))},{rootMargin:"-15% 0px -70%"});document.querySelectorAll("#resumo,main section").forEach(x=>olho.observe(x));
+</script>
+</body></html>
