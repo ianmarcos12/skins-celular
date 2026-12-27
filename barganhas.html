@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Barganhas ao vivo</title>
+<style>
+:root{--f:#14161b;--c:#1c1f26;--l:#2c313b;--t:#eceef2;--s:#9aa3b2;--v:#6fd08c;--r:#f0837a;--a:#f2c063}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 20px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px}
+#st{color:var(--s)}#st.mal{color:var(--r)}.cx{overflow-x:auto;background:var(--c);border:1px solid var(--l);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:900px;font-variant-numeric:tabular-nums}th{text-align:right;color:var(--s);font-weight:600;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--l)}
+td{padding:8px 12px;border-bottom:1px solid var(--l);text-align:right;white-space:nowrap}tr:last-child td{border-bottom:0}th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}
+.n{display:flex;gap:12px;align-items:center;white-space:normal;min-width:270px}.n img{width:76px;height:52px;object-fit:contain;flex:none}a{color:var(--t);text-underline-offset:3px}a:hover{color:var(--a)}
+small{color:var(--s);display:block}.mais{color:var(--v);font-weight:600}.menos{color:var(--r);font-weight:600}.fora td{opacity:.5}.fora td:last-child{opacity:1;color:var(--r)}
+@keyframes m{from{background:#6b5522}}.mudou{animation:m 4s ease-out}@media(prefers-reduced-motion:reduce){.mudou{animation:none;outline:1px solid var(--a)}}
+p.nota{color:var(--s);max-width:75ch}
+#login{max-width:360px;margin-top:28px}#login label{display:block;margin-bottom:6px;color:var(--s)}#login input,#login button{font:inherit;width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--l);background:var(--c);color:var(--t)}#login button{margin-top:10px;background:var(--a);color:#1b1608;font-weight:600;cursor:pointer}:focus-visible{outline:2px solid var(--a);outline-offset:2px}[hidden]{display:none!important}#sair{background:none;border:0;color:var(--s);font:inherit;text-decoration:underline;cursor:pointer;padding:12px 0}</style></head><body><main><h1>Barganhas ao vivo</h1><div id="st">Digite seu código de acesso.</div><form id="login"><label for="cod">Código de acesso (o mesmo da página de skins)</label><input id="cod" type="password" autocomplete="current-password" required><button>Entrar</button></form><div id="tudo" hidden>
+<h2>Barganhando agora</h2><div class="cx"><table><thead><tr><th>Skin</th><th>Pedido</th><th>Mínimo</th><th>Sua oferta</th><th>Aceito até</th><th>Lucro na oferta</th><th>Situação</th></tr></thead><tbody id="negociando"></tbody></table></div>
+<h2>Outras boas para barganhar</h2><div class="cx"><table><thead><tr><th>Skin</th><th>Pedido</th><th>Mínimo</th><th>Desconto</th><th>Vendem por</th><th>Lucro no mínimo</th><th>Situação</th></tr></thead><tbody id="oportunidade"></tbody></table></div>
+<p class="nota">Preço, mínimo e situação do anúncio vêm do CSFloat pelo PC de casa, a cada 20 segundos. O lucro usa as vendas parecidas anotadas em 27/12, já com a taxa de 2%, sem depósito nem saque. <span id="of"></span></p><button id="sair">Sair</button></div></main>
+<script>
+const $=i=>document.getElementById(i),us=v=>v==null?"–":"US$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let velho={},ultimo=null,erro=null;
+const sit=i=>i.estado==="sold"?"Vendida":i.estado&&i.estado!=="listed"?"Fora do ar":i.grupo==="negociando"?situacaoOferta(i):i.estado?"À venda":"Carregando…";
+let ofertas={};function situacaoOferta(i){const o=ofertas[i.id];if(!o)return i.situacao;const v=us(o.preco);
+ if(o.estado==="active")return o.tipo==="seller_offer"?"Vendedor pediu "+v:"Oferta ativa: "+v;
+ return({accepted:"Aceita: ",declined:"Recusada: ",canceled:"Cancelada: ",expired:"Venceu: "}[o.estado]||o.estado+": ")+v}
+function pintar(e){ofertas=e.ofertas||{};ultimo=e.atualizado;erro=e.erro;const novo={},h={negociando:"",oportunidade:""};
+ const lucro=(i,p)=>{if(p==null)return"–";const r=(i.venda*.98-p)*e.dolar;return`<span class="${r>=0?"mais":"menos"}">${r>=0?"+":"−"}R$ ${Math.abs(r).toFixed(0)}</span>`};
+ for(const i of e.itens){const k=(c,v)=>{const id=i.id+c;novo[id]=v;return id in velho&&velho[id]!==v?' class="mudou"':""};const fora=i.estado&&i.estado!=="listed",neg=i.grupo==="negociando";
+  h[i.grupo]+=`<tr${fora?' class="fora"':""}><td><div class="n">${i.foto?`<img src="${esc(i.foto)}" alt="" onerror="this.remove()">`:""}<div><a href="https://csfloat.com/item/${esc(i.id)}" target="_blank" rel="noopener">${esc(i.nome||i.id)}</a><small>float ${i.float?i.float.toFixed(3).replace(".",","):"–"}${i.nota?" · "+esc(i.nota):""}</small></div></div></td><td${k("p",i.pedido)}>${us(i.pedido)}</td><td${k("m",i.minimo)}>${us(i.minimo)}</td>`+
+  (neg?`<td>${us(i.oferta)}</td><td>${us(i.teto)}</td><td>${lucro(i,i.oferta)}</td>`:`<td>${i.pedido?Math.round(100-100*i.minimo/i.pedido)+"%":"–"}</td><td>${us(i.venda)}</td><td>${lucro(i,i.minimo)}</td>`)+`<td${k("s",sit(i))}>${esc(sit(i))}</td></tr>`}
+ for(const g in h)if($(g).dataset.h!==h[g]){$(g).innerHTML=h[g];$(g).dataset.h=h[g]}
+ velho=novo;$("of").textContent=e.ofertasEm&&Date.now()-e.ofertasEm<180000?"Suas ofertas foram lidas às "+new Date(e.ofertasEm).toLocaleTimeString("pt-BR")+".":e.conferidoEm?"A resposta dos vendedores às suas ofertas depende do Claude, que conferiu por último em "+new Date(e.conferidoEm).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+".":"";relogio()}
+const API="https://hixgeulpxlmlnxcecthx.supabase.co/functions/v1/skins-barganhas";let motivo=null,espera=null;
+const cod=()=>{try{return localStorage.getItem("cod")||""}catch{return""}},guardar=v=>{try{v?localStorage.setItem("cod",v):localStorage.removeItem("cod")}catch{}};
+function tela(ok){$("tudo").hidden=!ok;$("login").hidden=ok}
+function relogio(){if($("tudo").hidden)return;const s=ultimo?Math.max(0,Math.round((Date.now()-ultimo)/1000)):null,parado=s!=null&&s>120;$("st").className=parado||motivo||erro?"mal":"";
+ const ha=s==null?"Carregando…":s<120?`Preços de ${s} s atrás`:s<7200?`Preços de ${Math.round(s/60)} min atrás`:`Preços de ${Math.round(s/3600)} h atrás`;$("st").textContent=ha+(motivo?" · "+motivo:parado?" · o PC de casa parou de enviar: veja se está ligado":erro?" · "+erro:"")}
+async function ler(codigo){clearTimeout(espera);let r;try{const x=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({acao:"ler",codigo})});r=await x.json()}catch{r={ok:false,erro:"sem internet"}}
+ if(r.erro==="código incorreto"){guardar("");tela(false);$("st").className="mal";$("st").textContent="Código incorreto.";return}
+ if(r.ok){guardar(codigo);tela(true);motivo=null;if(r.dados)pintar(r.dados)}else{motivo=r.erro;if($("tudo").hidden){$("st").className="mal";$("st").textContent="Não abriu: "+r.erro}}
+ relogio();if(!$("tudo").hidden)espera=setTimeout(()=>document.hidden?0:ler(codigo),15000)}
+$("login").onsubmit=e=>{e.preventDefault();$("st").className="";$("st").textContent="Entrando…";ler($("cod").value.trim())};
+$("sair").onclick=()=>{clearTimeout(espera);guardar("");tela(false);$("cod").value="";$("st").className="";$("st").textContent="Você saiu."};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cod()&&!$("tudo").hidden)ler(cod())});setInterval(relogio,1000);if(cod())ler(cod());
+</script></body></html>
