@@ -29,14 +29,14 @@ function pintar(e){ofertas=e.ofertas||{};ultimo=e.atualizado;erro=e.erro;const n
   (neg?`<td>${us(i.oferta)}</td><td>${us(i.teto)}</td><td>${lucro(i,i.oferta)}</td>`:`<td>${i.pedido?Math.round(100-100*i.minimo/i.pedido)+"%":"–"}</td><td>${us(i.venda)}</td><td>${lucro(i,i.minimo)}</td>`)+`<td${k("s",sit(i))}>${esc(sit(i))}</td></tr>`}
  for(const g in h)if($(g).dataset.h!==h[g]){$(g).innerHTML=h[g];$(g).dataset.h=h[g]}
  velho=novo;$("of").textContent=e.ofertasEm&&Date.now()-e.ofertasEm<180000?"Suas ofertas foram lidas às "+new Date(e.ofertasEm).toLocaleTimeString("pt-BR")+".":e.conferidoEm?"A resposta dos vendedores às suas ofertas depende do Claude, que conferiu por último em "+new Date(e.conferidoEm).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+".":"";relogio()}
-const API="https://hixgeulpxlmlnxcecthx.supabase.co/functions/v1/skins-barganhas";let motivo=null,espera=null;
+const API="https://hixgeulpxlmlnxcecthx.supabase.co/functions/v1/skins-barganhas";let motivo=null,espera=null,envio=null;
 const cod=()=>{try{return localStorage.getItem("cod")||""}catch{return""}},guardar=v=>{try{v?localStorage.setItem("cod",v):localStorage.removeItem("cod")}catch{}};
 function tela(ok){$("tudo").hidden=!ok;$("login").hidden=ok}
-function relogio(){if($("tudo").hidden)return;const s=ultimo?Math.max(0,Math.round((Date.now()-ultimo)/1000)):null,parado=s!=null&&s>120;$("st").className=parado||motivo||erro?"mal":"";
- const ha=s==null?"Carregando…":s<120?`Preços de ${s} s atrás`:s<7200?`Preços de ${Math.round(s/60)} min atrás`:`Preços de ${Math.round(s/3600)} h atrás`;$("st").textContent=ha+(motivo?" · "+motivo:parado?" · o PC de casa parou de enviar: veja se está ligado":erro?" · "+erro:"")}
+function relogio(){if($("tudo").hidden)return;const s=ultimo?Math.max(0,Math.round((Date.now()-ultimo)/1000)):null,parado=envio!=null&&Date.now()-envio>120000;$("st").className=parado||motivo||erro?"mal":"";
+ const ha=s==null?"Carregando…":s<120?`Preços de ${s} s atrás`:s<7200?`Preços de ${Math.round(s/60)} min atrás`:`Preços de ${Math.round(s/3600)} h atrás`;$("st").textContent=ha+(motivo?" · "+motivo:parado?" · o PC de casa parou de enviar: veja se está ligado":(envio?" · PC de casa ligado e enviando":"")+(erro?" · "+erro:""))}
 async function ler(codigo){clearTimeout(espera);let r;try{const x=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({acao:"ler",codigo})});r=await x.json()}catch{r={ok:false,erro:"sem internet"}}
  if(r.erro==="código incorreto"){guardar("");tela(false);$("st").className="mal";$("st").textContent="Código incorreto.";return}
- if(r.ok){guardar(codigo);tela(true);motivo=null;if(r.dados)pintar(r.dados)}else{motivo=r.erro;if($("tudo").hidden){$("st").className="mal";$("st").textContent="Não abriu: "+r.erro}}
+ if(r.ok){guardar(codigo);tela(true);motivo=null;envio=r.atualizado?Date.parse(r.atualizado):null;if(r.dados)pintar(r.dados)}else{motivo=r.erro;if($("tudo").hidden){$("st").className="mal";$("st").textContent="Não abriu: "+r.erro}}
  relogio();if(!$("tudo").hidden)espera=setTimeout(()=>document.hidden?0:ler(codigo),15000)}
 $("login").onsubmit=e=>{e.preventDefault();$("st").className="";$("st").textContent="Entrando…";ler($("cod").value.trim())};
 $("sair").onclick=()=>{clearTimeout(espera);guardar("");tela(false);$("cod").value="";$("st").className="";$("st").textContent="Você saiu."};
