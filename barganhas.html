@@ -64,7 +64,7 @@ footer{margin-top:36px;color:var(--tblr-secondary);font-size:13px;max-width:80ch
 <button id="tema" class="fim" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"/></svg><span>Tema</span></button>
 <button id="sair" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8V5H4v14h10v-3M9 12h12l-3-3M21 12l-3 3"/></svg><span>Sair</span></button></nav>
 <main>
-<div id="resumo"><h1 class="mb-1">Resumo</h1><div id="st" role="status">Carregando…</div><div class="numeros" id="numeros"></div></div>
+<div id="resumo"><h1 class="mb-1">Resumo</h1><div id="st" role="status">Carregando…</div><div class="numeros" id="numeros"></div><h2 class="mt-4">Termômetro do mercado</h2><p id="tq" class="menos mb-0"></p><div class="numeros" id="mercado"></div></div>
 <section id="barganhando"><h2>Barganhando agora</h2><p>Ofertas enviadas ou esperando a nossa resposta.</p><div class="grade" id="g1"></div></section>
 <section id="pedidos"><h2>Pedidos de compra</h2><p>A compra fecha sozinha se alguém anunciar dentro do valor e do float. O saldo não fica preso. A foto é real, mas de outra skin igual.</p><div class="grade" id="g2"></div></section>
 <section id="pensando"><h2>Pensando em ofertar</h2><p id="cr"></p><div class="grade" id="g3"></div><details><summary id="outras"></summary><div class="grade" id="g5"></div></details></section>
@@ -104,6 +104,9 @@ function pintar(e){
  const caixa=(t,v,x)=>`<div class="card"><small>${t}</small><b>${v}</b><small>${x}</small></div>`;
  h.numeros=caixa("Saldo livre",s?us(s.livre):"–",s?brl(s.livre*e.dolar):"Esperando o PC")+caixa("Reservado em ofertas",s?us(s.reservado):"–","Volta se recusarem")+caixa("Lucro real do teste",feitos.length?din(lucro):"R$ 0",feitos.length?`${feitos.length} venda(s) fechada(s)`:"Nenhuma venda ainda")+
   (l?`<div class="card"><small>Total e limite para parar</small><b>${us(total)}</b><div class="barra"><i style="width:${total==null?0:Math.max(2,Math.min(100,100*(total-l.piso)/(l.inicio-l.piso)))}%"></i></div><small>${total==null?"":total<=l.piso?"Chegou no limite: parar de comprar":`Faltam ${us(total-l.piso)} para o limite de ${us(l.piso)}`}</small></div>`:"");
+ const t=e.termometro,hora=m=>new Date(m).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}),nomes={luvas:"Luvas",facas:"Facas",armas:"Armas"};
+ $("mercado").innerHTML=t&&t.linhas.length?t.linhas.map(x=>caixa(nomes[x.grupo]||x.grupo,`<span class="${x.pct>=0?"mais":"menos"}">${x.pct>0?"+":""}${String(x.pct).replace(".",",")}%</span>`,Math.abs(x.pct)<3?"Normal":x.pct<0?"Caindo: revisar pedidos":"Subindo: não correr atrás")).join(""):`<div class="card vazio">Ainda sem comparação.</div>`;
+ $("tq").textContent=t&&t.desde?`Preços do Buff em ${hora(t.em)} comparados com ${hora(t.desde)}. Mexeu 3% ou mais, eu reviso os pedidos.`:"";
  for(const g in h){const x=h[g]||`<div class="card vazio">${vazio[g]}</div>`;if($(g).dataset.h!==x){$(g).innerHTML=x;$(g).dataset.h=x}}
  $("n1").textContent=neg.length;$("n2").textContent=ped.filter(o=>o.estado==="active").length;$("n3").textContent=boas.length+prop.length;$("n4").textContent=gir.length;
  $("cr").textContent=`Vendem pelo menos ${cr.saidaMinima} por dia e rendem ${cr.lucroMinimo}% ou mais se o vendedor aceitar o mínimo, o que nem sempre acontece.`;$("outras").textContent=`Outras que acompanho, mas não compensam agora (${resto.length})`;
