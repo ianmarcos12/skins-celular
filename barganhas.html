@@ -39,9 +39,12 @@ details summary{cursor:pointer;padding:12px 0;margin-top:10px;font-weight:600}
 #st{color:var(--tblr-secondary)}#st.mal{color:var(--menos)}
 #login{max-width:360px;margin:14vh auto 0;padding:24px}#login h1{font-size:22px}#login button{width:100%;margin-top:12px}
 :focus-visible{outline:2px solid var(--marca)!important;outline-offset:2px}
+#carrinho{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;gap:8px;align-items:center;padding:10px 12px;flex-direction:row}
+#carrinho b{margin-right:4px}.car.no{background:var(--marca);border-color:var(--marca);color:#fff}
 footer{margin-top:36px;color:var(--tblr-secondary);font-size:13px;max-width:80ch}
 @media(max-width:860px){
  #app{display:block}main{padding:18px 16px 100px}
+ #carrinho{left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));justify-content:space-between}
  #menu{position:fixed;inset:auto 0 0;height:auto;z-index:10;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--tblr-border-color)}
  #menu strong,#menu a .badge{display:none}#menu a,#menu button{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px;min-height:48px}#menu .fim{margin:0}#sair{display:none!important}
  .numeros{grid-template-columns:1fr 1fr;gap:10px}.numeros .card{padding:14px}.numeros b{font-size:19px}.grade{grid-template-columns:1fr}
@@ -67,7 +70,8 @@ footer{margin-top:36px;color:var(--tblr-secondary);font-size:13px;max-width:80ch
 <section id="pensando"><h2>Pensando em ofertar</h2><p id="cr"></p><div class="grade" id="g3"></div><details><summary id="outras"></summary><div class="grade" id="g5"></div></details></section>
 <section id="compradas"><h2>Compradas</h2><p>Quando libera, por quanto anunciar e o lucro de verdade.</p><div class="grade" id="g4"></div></section>
 <footer><p>Preços e situação dos anúncios vêm do CSFloat pelo PC de casa. O lucro é estimado pelas vendas parecidas, já com a taxa de 2%, sem depósito nem saque. <span id="of"></span></p><p id="cs"></p><button id="sair2" class="btn" type="button">Sair</button></footer>
-</main></div>
+</main>
+<div id="carrinho" class="card shadow" hidden><b id="nc" role="status"></b><button type="button" class="btn btn-primary" id="enviar">Enviar pro Claude</button><button type="button" class="btn" id="limpar">Limpar</button></div></div>
 <script>
 const $=i=>document.getElementById(i),noPC=["localhost","127.0.0.1"].includes(location.hostname);
 const ler$=k=>{try{return localStorage.getItem(k)||""}catch{return""}},guardar=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
@@ -81,7 +85,7 @@ function pintar(e){
  ultimo=e.atualizado;erro=e.erro;const novo={},of=e.ofertas||{},cr=e.criterio||{saidaMinima:5,lucroMinimo:5};
  const real=(v,p)=>(v*.98-p)*e.dolar,rende=i=>i.minimo?100*(i.venda*.98/i.minimo-1):-99,giro=i=>i.saida>=cr.saidaMinima&&rende(i)>=cr.lucroMinimo;
  const din=v=>`<span class="${v>=0?"mais":"menos"}">${brl(v)}</span>`,saida=i=>i.saida==null?"a medir":`${i.saida>=10?"Alta":i.saida>=cr.saidaMinima?"Boa":"Baixa"} (${i.saida<1?"menos de 1":Math.round(i.saida)}/dia)`;
- const cartao=(id,{nome,link,foto,exemplo,sub,selos,linhas,fora,pedir,motivo})=>`<article class="card skin${fora?" fora":""}"><div class="foto">${foto?`<img src="${esc(foto)}" alt="" onerror="this.remove()">`:cesta}${exemplo?`<span class="exemplo">Foto de exemplo</span>`:""}</div><div class="corpo"><div><h3>${link?`<a href="https://csfloat.com/item/${esc(link)}" target="_blank" rel="noopener">${esc(nome)}</a>`:esc(nome)}</h3><div class="sub">${sub}</div></div><div class="selos">${selos}</div>${motivo?`<p class="motivo"><b>Por quê:</b> ${esc(motivo)}</p>`:""}<dl class="det">${linhas.map(([t,v])=>{const k=id+t;novo[k]=v;return`<dt>${t}</dt><dd${k in velho&&velho[k]!==v?' class="mudou"':""}>${v}</dd>`}).join("")}</dl>${pedir?`<button type="button" class="btn btn-primary autorizar" data-texto="${esc(pedir)}">Copiar autorização</button>`:""}</div></article>`;
+ const cartao=(id,{nome,link,foto,exemplo,sub,selos,linhas,fora,pedir,motivo,car})=>`<article class="card skin${fora?" fora":""}"><div class="foto">${foto?`<img src="${esc(foto)}" alt="" onerror="this.remove()">`:cesta}${exemplo?`<span class="exemplo">Foto de exemplo</span>`:""}</div><div class="corpo"><div><h3>${link?`<a href="https://csfloat.com/item/${esc(link)}" target="_blank" rel="noopener">${esc(nome)}</a>`:esc(nome)}</h3><div class="sub">${sub}</div></div><div class="selos">${selos}</div>${motivo?`<p class="motivo"><b>Por quê:</b> ${esc(motivo)}</p>`:""}<dl class="det">${linhas.map(([t,v])=>{const k=id+t;novo[k]=v;return`<dt>${t}</dt><dd${k in velho&&velho[k]!==v?' class="mudou"':""}>${v}</dd>`}).join("")}</dl>${pedir?`<button type="button" class="btn btn-primary autorizar" data-texto="${esc(pedir)}">Copiar autorização</button>`:""}${car?`<button type="button" class="btn car" data-id="${esc(id)}" data-texto="${esc(car)}">Colocar no carrinho</button>`:""}</div></article>`;
  const mercado=x=>[...(x.buff?[["Menor no Buff, nesse float",us(x.buff)]]:[]),...(x.ha30?[["Média há 30 dias",us(x.ha30)]]:[])];
  const fora=i=>i.estado&&i.estado!=="listed",base=i=>({nome:i.nome||"Carregando…",link:i.id,foto:i.foto,sub:`float ${fl(i.float,3)}${i.nota?" · "+esc(i.nota):""}`,fora:fora(i)});
  const situacao=i=>{if(i.estado==="sold")return selo("Vendida","red");if(fora(i))return selo("Fora do ar","red");const o=of[i.id];if(!o)return i.situacao?selo(i.situacao,"secondary"):"";const v=us(o.preco);
@@ -89,9 +93,11 @@ function pintar(e){
   return({accepted:selo("Aceita: "+v,"green"),declined:selo("Recusada: "+v,"red"),canceled:selo("Cancelada: "+v,"secondary"),expired:selo("Venceu: "+v,"secondary")})[o.estado]||selo(o.estado,"secondary")};
  const h={},neg=e.itens.filter(i=>i.grupo==="negociando"),ops=e.itens.filter(i=>i.grupo!=="negociando"),boas=ops.filter(i=>!fora(i)&&!i.encerrada&&giro(i)).sort((a,b)=>rende(b)-rende(a)),resto=ops.filter(i=>!boas.includes(i)),ped=e.pedidos||[],gir=(e.giros||[]).filter(g=>g.skin);
  h.g1=neg.map(i=>cartao(i.id,{...base(i),selos:situacao(i),linhas:[["Vendedor pede",us(i.pedido)],["Nossa oferta",us(i.oferta)],["Vou até",us(i.teto)],["Preço normal",us(i.venda)],["Saída",saida(i)],...mercado(i),["Lucro na oferta",din(real(i.venda,i.oferta))]]})).join("");
- h.g2=ped.map(o=>{const n=o.normal,a=o.estado==="active",x=o.estado==="proposto";return cartao(o.oferta,{motivo:o.motivo,pedir:x?`Autorizo o pedido de compra: ${o.nome}, até US$ ${o.preco}`:"",nome:o.nome||"Pedido",foto:o.foto,exemplo:o.foto,sub:`${o.de==null?"qualquer float":`float ${fl(o.de,2)} a ${fl(o.ate,2)}`} · ${o.qtd||1} unidade`,fora:!a&&!x,selos:a?selo("Ativo","green"):x?selo("Esperando seu ok","blue"):selo(o.estado==="sumiu"?"Saiu da lista: comprado ou removido":o.estado,"orange"),linhas:[["Pago até",us(o.preco)],["Preço normal",n?us(n[0])+" a "+fl(n[1],2):"–"],["Saída",saida(o)],...mercado(o),["Lucro estimado",n?din(real(n[0],o.preco))+" a "+din(real(n[1],o.preco)):"–"]]})}).join("");
- const op=i=>cartao(i.id,{...base(i),selos:(boas.includes(i)?selo("Bom giro","green"):"")+situacao(i),linhas:[["Vendedor pede",us(i.pedido)],["Mínimo que dá para ofertar",us(i.minimo)],["Preço normal",us(i.venda)],["Saída",saida(i)],["Lucro se sair no mínimo",i.minimo?din(real(i.venda,i.minimo)):"–"]]});
- h.g3=boas.map(op).join("");h.g5=resto.map(op).join("");
+ const prop=ped.filter(o=>o.estado==="proposto");
+ const pedido=o=>{const n=o.normal,a=o.estado==="active",x=o.estado==="proposto";return cartao(o.oferta,{motivo:o.motivo,car:x?`Pedido de compra: ${o.nome}, até US$ ${o.preco}${o.de==null?"":`, float ${fl(o.de,2)} a ${fl(o.ate,2)}`}`:"",nome:o.nome||"Pedido",foto:o.foto,exemplo:o.foto,sub:`${o.de==null?"qualquer float":`float ${fl(o.de,2)} a ${fl(o.ate,2)}`} · ${o.qtd||1} unidade`,fora:!a&&!x,selos:a?selo("Ativo","green"):x?selo("Esperando seu ok","blue"):selo(o.estado==="sumiu"?"Saiu da lista: comprado ou removido":o.estado,"orange"),linhas:[["Pago até",us(o.preco)],["Preço normal",n?us(n[0])+" a "+fl(n[1],2):"–"],["Saída",saida(o)],...mercado(o),["Lucro estimado",n?din(real(n[0],o.preco))+" a "+din(real(n[1],o.preco)):"–"]]})};
+ h.g2=ped.filter(o=>o.estado!=="proposto").map(pedido).join("");
+ const op=i=>cartao(i.id,{...base(i),car:fora(i)||!i.minimo?"":`Oferta: ${i.nome}, float ${fl(i.float,3)}, anúncio ${i.id}, mínimo ${us(i.minimo)}`,selos:(boas.includes(i)?selo("Bom giro","green"):"")+situacao(i),linhas:[["Vendedor pede",us(i.pedido)],["Mínimo que dá para ofertar",us(i.minimo)],["Preço normal",us(i.venda)],["Saída",saida(i)],["Lucro se sair no mínimo",i.minimo?din(real(i.venda,i.minimo)):"–"]]});
+ h.g3=prop.map(pedido).join("")+boas.map(op).join("");h.g5=resto.map(op).join("");
  h.g4=gir.map(g=>{const v=!!g.data_venda;return cartao("g"+g.skin+g.data_compra,{nome:g.skin,sub:`float ${fl(g.float,3)} · comprada em ${dia(g.data_compra)}`,selos:v?selo("Vendida em "+dia(g.data_venda),"green"):g.libera_em&&Date.parse(g.libera_em)>Date.now()?selo("Libera em "+dia(g.libera_em),"orange"):selo("Liberada","blue"),linhas:v?[["Pagamos",us(g.pago_usd)],["Vendida por",us(g.vendido_usd)],["Lucro real",g.lucro_brl==null?"–":din(g.lucro_brl)]]:[["Pagamos",us(g.pago_usd)],["Anunciar por",us(g.anunciar_usd)],["Aceito até",us(g.minimo_usd)]]})}).join("");
  const vazio={g1:"Nenhuma oferta aberta.",g2:"Nenhum pedido aberto.",g3:"Nenhuma skin passa no critério agora.",g4:"Nenhuma compra ainda. A primeira aparece aqui assim que fechar.",g5:"Nenhuma."};
  const s=e.saldo,l=e.limites,parado=gir.filter(g=>!g.data_venda).reduce((t,g)=>t+(g.valor_agora_usd??g.pago_usd??0),0),feitos=gir.filter(g=>g.data_venda),lucro=feitos.reduce((t,g)=>t+(g.lucro_brl||0),0),total=s?s.livre+s.reservado+parado:null;
@@ -99,11 +105,11 @@ function pintar(e){
  h.numeros=caixa("Saldo livre",s?us(s.livre):"–",s?brl(s.livre*e.dolar):"Esperando o PC")+caixa("Reservado em ofertas",s?us(s.reservado):"–","Volta se recusarem")+caixa("Lucro real do teste",feitos.length?din(lucro):"R$ 0",feitos.length?`${feitos.length} venda(s) fechada(s)`:"Nenhuma venda ainda")+
   (l?`<div class="card"><small>Total e limite para parar</small><b>${us(total)}</b><div class="barra"><i style="width:${total==null?0:Math.max(2,Math.min(100,100*(total-l.piso)/(l.inicio-l.piso)))}%"></i></div><small>${total==null?"":total<=l.piso?"Chegou no limite: parar de comprar":`Faltam ${us(total-l.piso)} para o limite de ${us(l.piso)}`}</small></div>`:"");
  for(const g in h){const x=h[g]||`<div class="card vazio">${vazio[g]}</div>`;if($(g).dataset.h!==x){$(g).innerHTML=x;$(g).dataset.h=x}}
- $("n1").textContent=neg.length;$("n2").textContent=ped.filter(o=>o.estado==="active").length;$("n3").textContent=boas.length;$("n4").textContent=gir.length;
+ $("n1").textContent=neg.length;$("n2").textContent=ped.filter(o=>o.estado==="active").length;$("n3").textContent=boas.length+prop.length;$("n4").textContent=gir.length;
  $("cr").textContent=`Vendem pelo menos ${cr.saidaMinima} por dia e rendem ${cr.lucroMinimo}% ou mais se o vendedor aceitar o mínimo, o que nem sempre acontece.`;$("outras").textContent=`Outras que acompanho, mas não compensam agora (${resto.length})`;
  $("of").textContent=e.ofertasEm?"Ofertas lidas às "+new Date(e.ofertasEm).toLocaleTimeString("pt-BR").slice(0,5)+".":"";
  const q=e.consultas;$("cs").textContent=q?`Consultas ao CSFloat na última hora: buscas ${q.busca[0]} de ${q.busca[1]}, históricos ${q.historico[0]} de ${q.historico[1]}, ofertas ${q.ofertas[0]} de ${q.ofertas[1]}, anúncios ${q.anuncio[0]} de ${q.anuncio[1]}.`:"";
- velho=novo;relogio()}
+ velho=novo;marcar();relogio()}
 function relogio(){if($("app").hidden)return;const s=ultimo?Math.max(0,Math.round((Date.now()-ultimo)/1000)):null,parou=!noPC&&envio!=null&&Date.now()-envio>120000;
  const ha=s==null?"Carregando…":s<120?`Preços de ${s} s atrás`:s<7200?`Preços de ${Math.round(s/60)} min atrás`:`Preços de ${Math.round(s/3600)} h atrás`,aviso=!ligado?"desconectada: abra o arquivo abrir-tabela.bat de novo":motivo||(parou?"o PC de casa parou de enviar: veja se está ligado":erro);
  $("st").className=aviso?"mal":"";$("st").textContent=ha+(aviso?" · "+aviso:noPC?"":" · PC de casa ligado e enviando")}
@@ -117,6 +123,14 @@ if(noPC){tela(true);$("sair").hidden=$("sair2").hidden=true;const ev=new EventSo
 else{$("login").onsubmit=e=>{e.preventDefault();$("erroLogin").textContent="Entrando…";ler($("cod").value.trim())};$("sair").onclick=$("sair2").onclick=()=>{clearTimeout(espera);guardar("cod","");tela(false);$("cod").value=""};
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ler$("cod")&&!$("app").hidden)ler(ler$("cod"))});const c=ler$("cod");c?ler(c):tela(false)}
 setInterval(relogio,1000);
+const carro=()=>{try{return JSON.parse(ler$("carrinho")||"{}")}catch{return{}}};
+function marcar(){const c=carro(),n=Object.keys(c).length;document.querySelectorAll(".car").forEach(b=>{const no=b.dataset.id in c;b.classList.toggle("no",no);b.setAttribute("aria-pressed",no);b.textContent=no?"No carrinho ✓ (tirar)":"Colocar no carrinho"});$("carrinho").hidden=!n;$("nc").textContent=n+" no carrinho"}
+const gravar=c=>{guardar("carrinho",Object.keys(c).length?JSON.stringify(c):"");$("enviar").textContent="Enviar pro Claude";marcar()};
+document.addEventListener("click",e=>{const b=e.target.closest(".car");if(!b)return;const c=carro();b.dataset.id in c?delete c[b.dataset.id]:c[b.dataset.id]=b.dataset.texto;gravar(c)});
+$("limpar").onclick=()=>gravar({});
+$("enviar").onclick=async()=>{const t="Escolhi no carrinho, pode fazer:\n"+Object.values(carro()).map((x,i)=>`${i+1}. ${x}`).join("\n");
+ if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({text:t});return}catch(e){if(e.name==="AbortError")return}}
+ try{await navigator.clipboard.writeText(t);$("enviar").textContent="Copiado. Cole no chat"}catch{prompt("Copie e cole no chat",t)}};
 document.addEventListener("click",async e=>{const b=e.target.closest(".autorizar");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.texto);b.textContent="Copiado. Agora cole no chat"}catch{b.textContent=b.dataset.texto}});
 const olho=new IntersectionObserver(v=>{for(const x of v)if(x.isIntersecting)document.querySelectorAll("#menu a").forEach(a=>a.classList.toggle("aqui",a.hash==="#"+x.target.id))},{rootMargin:"-15% 0px -70%"});document.querySelectorAll("#resumo,main section").forEach(x=>olho.observe(x));
 </script>
